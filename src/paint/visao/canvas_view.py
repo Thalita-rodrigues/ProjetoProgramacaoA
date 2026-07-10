@@ -1,60 +1,63 @@
 """Canvas de desenho."""
 
 from __future__ import annotations
-
 import tkinter as tk
 
-from paint.modelo.retangulo import Retangulo
-
-
 class CanvasView:
-	def __init__(self, master: tk.Misc, controlador) -> None:
-		self.controlador = controlador
-		self.canvas = tk.Canvas(master, bg="white")
-		self.canvas.pack(fill=tk.BOTH, expand=True)
-		self._preview_id = None
+    def __init__(self, master: tk.Misc, controlador) -> None:
+        self.controlador = controlador
+        self.canvas = tk.Canvas(master, bg="white")
+        self.canvas.pack(fill=tk.BOTH, expand=True)
+        self._preview_id = None
 
-		self.canvas.bind("<Button-1>", self._iniciar_desenho)
-		self.canvas.bind("<B1-Motion>", self._atualizar_previa)
-		self.canvas.bind("<ButtonRelease-1>", self._finalizar_desenho)
+        self.canvas.bind("<Button-1>", self._iniciar_desenho)
+        self.canvas.bind("<B1-Motion>", self._atualizar_previa)
+        self.canvas.bind("<ButtonRelease-1>", self._finalizar_desenho)
 
-	def _iniciar_desenho(self, event) -> None:
-		self.controlador.iniciar_desenho(event.x, event.y)
+    def _iniciar_desenho(self, event) -> None:
+        self.controlador.iniciar_desenho(event.x, event.y)
 
-	def _atualizar_previa(self, event) -> None:
-		if self.controlador.ferramenta_atual != "retangulo":
-			return
+    def _atualizar_previa(self, event) -> None:
+        # Apaga a linha pontilhada anterior
+        if self._preview_id is not None:
+            self.canvas.delete(self._preview_id)
 
-		if self._preview_id is not None:
-			self.canvas.delete(self._preview_id)
+        ferramenta = self.controlador.ferramenta_atual
+        inicio_x = self.controlador._inicio_x
+        inicio_y = self.controlador._inicio_y
 
-		self._preview_id = self.canvas.create_rectangle(
-			self.controlador._inicio_x,
-			self.controlador._inicio_y,
-			event.x,
-			event.y,
-			outline="gray",
-			dash=(4, 2),
-		)
+        # Cria a linha pontilhada baseada na ferramenta escolhida
+        if ferramenta == "retangulo":
+            self._preview_id = self.canvas.create_rectangle(
+                inicio_x, inicio_y, event.x, event.y, outline="gray", dash=(4, 2)
+            )
+        elif ferramenta == "oval":
+            self._preview_id = self.canvas.create_oval(
+                inicio_x, inicio_y, event.x, event.y, outline="gray", dash=(4, 2)
+            )
+        elif ferramenta == "circulo":
+            raio = abs(event.x - inicio_x)
+            self._preview_id = self.canvas.create_oval(
+                inicio_x - raio, inicio_y - raio, inicio_x + raio, inicio_y + raio, outline="gray", dash=(4, 2)
+            )
 
-	def _finalizar_desenho(self, event) -> None:
-		if self._preview_id is not None:
-			self.canvas.delete(self._preview_id)
-			self._preview_id = None
+    def _finalizar_desenho(self, event) -> None:
+        # Apaga o pontilhado temporário
+        if self._preview_id is not None:
+            self.canvas.delete(self._preview_id)
+            self._preview_id = None
 
-		figura = self.controlador.finalizar_desenho(event.x, event.y)
-		if isinstance(figura, Retangulo):
-			self.desenhar_tudo()
+        # Salva a figura definitiva
+        figura = self.controlador.finalizar_desenho(event.x, event.y)
+        
+        # Se uma figura foi criada, atualiza a tela
+        if figura is not None:
+            self.desenhar_tudo()
 
-	def desenhar_tudo(self) -> None:
-		self.canvas.delete("all")
-		for figura in self.controlador.desenho.figuras:
-			if isinstance(figura, Retangulo):
-				self.canvas.create_rectangle(
-					figura.x1,
-					figura.y1,
-					figura.x2,
-					figura.y2,
-					outline=figura.contorno,
-					fill=figura.preenchimento,
-				)
+    def desenhar_tudo(self) -> None:
+        # Limpa o quadro branco
+        self.canvas.delete("all")
+        
+        # Pede para cada figura salva na memória se desenhar na tela
+        for figura in self.controlador.desenho.figuras:
+            figura.desenhar(self.canvas)
