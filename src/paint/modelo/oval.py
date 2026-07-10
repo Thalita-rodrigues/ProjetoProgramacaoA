@@ -1,9 +1,4 @@
 """Figura oval."""
-
-from __future__ import annotations
-
-from dataclasses import dataclass
-
 from paint.modelo.figura import Figura
 
 class Oval(Figura):
@@ -17,9 +12,19 @@ class Oval(Figura):
         self.cor_preenchimento = cor_preenchimento
 
     def desenhar(self, canvas):
-        # O Tkinter usa as coordenadas do retângulo imaginário ao redor da oval
         canvas.create_oval(
             self.x1, self.y1, self.x2, self.y2,
             outline=self.cor_contorno,
             fill=self.cor_preenchimento
         )
+
+    def to_dict(self) -> dict:
+        return {
+            "tipo": "oval",
+            "x1": self.x1,
+            "y1": self.y1,
+            "x2": self.x2,
+            "y2": self.y2,
+            "cor_contorno": self.cor_contorno,
+            "cor_preenchimento": self.cor_preenchimento
+        }

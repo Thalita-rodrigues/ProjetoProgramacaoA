@@ -1,9 +1,5 @@
 """Figura círculo."""
 
-from __future__ import annotations
-
-from dataclasses import dataclass
-
 from paint.modelo.figura import Figura
 
 class Circulo(Figura):
@@ -16,7 +12,6 @@ class Circulo(Figura):
         self.cor_preenchimento = cor_preenchimento
 
     def desenhar(self, canvas):
-        # Para desenhar um círculo, calculamos os 4 cantos a partir do centro (x,y) e do raio
         x1 = self.x - self.raio
         y1 = self.y - self.raio
         x2 = self.x + self.raio
@@ -27,3 +22,13 @@ class Circulo(Figura):
             outline=self.cor_contorno,
             fill=self.cor_preenchimento
         )
+
+    def to_dict(self) -> dict:
+        return {
+            "tipo": "circulo",
+            "x": self.x,
+            "y": self.y,
+            "raio": self.raio,
+            "cor_contorno": self.cor_contorno,
+            "cor_preenchimento": self.cor_preenchimento
+        }
