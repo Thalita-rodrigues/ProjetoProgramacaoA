@@ -15,9 +15,9 @@ class Janela:
 		self.controlador = Controlador()
 		self.root = tk.Tk()
 		self.root.title("Paint - Projeto de Programação A")
-		self.root.geometry("1000x700")
-		self.toolbar = Toolbar(self.root)
-		self.canvas = CanvasView(self.root)
+		self.root.geometry("700x700")
+		self.toolbar = Toolbar(self.root, self.controlador.selecionar_ferramenta)
+		self.canvas = CanvasView(self.root, self.controlador)
 		self.menu = MenuApp(self.root)
 
 	def executar(self) -> None:
