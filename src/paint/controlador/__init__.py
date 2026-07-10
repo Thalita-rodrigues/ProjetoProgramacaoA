@@ -1,0 +1,1 @@
+"""Controladores do projeto Paint."""
